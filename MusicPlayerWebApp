@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Music Player</title>
+
+<style>
+body {
+  font-family: Arial;
+  padding: 20px;
+  background: #f2f2f2;
+}
+
+h1 {
+  text-align: center;
+}
+
+#songList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.card:hover {
+  background: lightblue;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎵 Music Player</h1>
+
+<input type="text" id="search" placeholder="Search song...">
+<select id="artistFilter">
+  <option value="">All Artists</option>
+</select>
+
+<div id="songList"></div>
+
+<h2>Now Playing</h2>
+<div id="nowPlaying">None</div>
+
+<h2>Recently Played</h2>
+<ul id="recentList"></ul>
+
+<script>
+// Songs Data
+let songs = [
+  { id:1, title:"Arabic Kuthu", artist:"Anirudh", album:"Beast", genre:"Pop", duration:3, playCount:0 },
+  { id:2, title:"Rowdy Baby", artist:"Yuvan", album:"Maari 2", genre:"Dance", duration:4, playCount:0 },
+  { id:3, title:"Why This Kolaveri", artist:"Anirudh", album:"3", genre:"Melody", duration:5, playCount:0 }
+];
+
+let recentPlayed = [];
+
+// Elements
+const songList = document.getElementById("songList");
+const search = document.getElementById("search");
+const artistFilter = document.getElementById("artistFilter");
+const nowPlaying = document.getElementById("nowPlaying");
+const recentList = document.getElementById("recentList");
+
+// Display Songs
+function displaySongs(list) {
+  songList.innerHTML = "";
+
+  list.forEach(song => {
+    let div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <h3>${song.title}</h3>
+      <p>${song.artist}</p>
+      <p>${song.album}</p>
+      <button onclick="playSong(${song.id})">Play</button>
+    `;
+
+    songList.appendChild(div);
+  });
+}
+
+// Play Song
+function playSong(id) {
+  let song = songs.find(s => s.id === id);
+  song.playCount++;
+
+  nowPlaying.innerHTML = song.title + " - " + song.artist;
+
+  addRecent(song);
+}
+
+// Recently Played
+function addRecent(song) {
+  recentPlayed = recentPlayed.filter(s => s.id !== song.id);
+  recentPlayed.unshift(song);
+
+  if (recentPlayed.length > 5) {
+    recentPlayed.pop();
+  }
+
+  renderRecent();
+}
+
+function renderRecent() {
+  recentList.innerHTML = "";
+  recentPlayed.forEach(s => {
+    let li = document.createElement("li");
+    li.textContent = s.title;
+    recentList.appendChild(li);
+  });
+}
+
+// Filter
+function filterByArtist(artist) {
+  if (!artist) return songs;
+  return songs.filter(s => s.artist === artist);
+}
+
+// Search
+search.addEventListener("input", () => {
+  let result = songs.filter(s =>
+    s.title.toLowerCase().includes(search.value.toLowerCase())
+  );
+  displaySongs(result);
+});
+
+// Dropdown
+function loadArtists() {
+  let artists = [...new Set(songs.map(s => s.artist))];
+  artists.forEach(a => {
+    let option = document.createElement("option");
+    option.value = a;
+    option.textContent = a;
+    artistFilter.appendChild(option);
+  });
+}
+
+artistFilter.addEventListener("change", () => {
+  displaySongs(filterByArtist(artistFilter.value));
+});
+
+// Init
+loadArtists();
+displaySongs(songs);
+</script>
+
+</body>
+</html>
